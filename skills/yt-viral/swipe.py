@@ -16,10 +16,18 @@ to mean anything - the tool says so rather than quietly ranking on noise.
 The formula comes from skills/yt-script/hooks.json, matched against the TITLE. It is a judgement
 about the words on screen, not a claim about why the video worked.
 """
-import json, os, re, statistics, sys
+import glob, json, os, re, statistics, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-FORMULAS = json.load(open(os.path.join(HERE, "..", "yt-script", "hooks.json")))["hooks"]
+def _hooks_path():
+    # installed folders may carry a suffix (yt-script--<hash>), so fall back to a glob
+    exact = os.path.join(HERE, "..", "yt-script", "hooks.json")
+    if os.path.exists(exact): return exact
+    found = sorted(glob.glob(os.path.join(HERE, "..", "yt-script*", "hooks.json")))
+    if found: return found[0]
+    sys.exit("swipe.py: hooks.json not found - expected a yt-script skill folder next to yt-viral")
+
+FORMULAS = json.load(open(_hooks_path()))["hooks"]
 
 def classify(title):
     scored = []
